@@ -8,7 +8,7 @@
     <td width="70%">
       <em>This tool is in beta and your feedback is greatly appreciated.</em>
       <p>
-        The Network Simulation Bridge, or NSB for short, a simple, low-overhead pipeline
+        The Network Simulation Bridge, or NSB for short, is a simple, low-overhead pipeline
         consisting of a message server and client interface libraries that bridge 
         together applications and network simulators. NSB is application-, network 
         simulator-, and platform-agnostic that allows developers to integrate any 
@@ -81,7 +81,7 @@ brew install cmake pkg-config abseil protobuf yaml-cpp redis hiredis
 
 
 ### Build
-__Cmake__ is used to build this project. In order to build the NSB components
+__CMake__ is used to build this project. In order to build the NSB components
 (the NSB Daemon executable and the C++ and Python client libraries), create a 
 _build_ (```mkdir build```) directory at the top level of this project 
 directory, such that your directory now looks like this:
@@ -162,7 +162,7 @@ and the documents contain detailed API manuals.
 The **NSB Daemon** serves as the bridge between the application space and the 
 network simulator space and runs from its compiled binary. NSB provides two main
 interfaces – the **NSB Application Client** (`NsbAppClient`) and the 
-**NSB Simulator Client** (`NsbSimClient`) – two connect the bridge between 
+**NSB Simulator Client** (`NsbSimClient`) – to connect the bridge between 
 the application and simulator, respectively.
 
 In Python, the client interfaces are available via *nsb_client.py* which you 
@@ -204,7 +204,7 @@ nsb_app = nsb.NSBAppClient("node0", "127.0.0.1", 65432)
 
 # Send a payload.
 outgoing_payload = b"Hello world!"
-nsb_app.send("node1", payload)
+nsb_app.send("node1", outgoing_payload)
 
 ...
 
@@ -232,21 +232,21 @@ nsb::NSBAppClient nsbApp = nsb::NSBAppClient(std::string("node0"), daemon_addres
 
 // Send a payload.
 std::string outgoing_payload = "Hello World!";
-nsb_app.send(std::string("node1"), outgoing_payload);
+nsbApp.send(std::string("node1"), outgoing_payload);
 
 ...
 
 // Receive a payload.
-nsb::MessageEntry incoming_payload = nsbApp.receive()
+nsb::MessageEntry incoming_payload = nsbApp.receive();
 if (incoming_payload.exists()) {
     // Process the incoming payload.
     ...
 
     // You can access the payload properties.
-    std::cout << "Source: << incoming_payload.source\n" <<
-          "Destination: << incoming_payload.destination\n" <<
-          "Payload Size: << incoming_payload.payload_size\n" <<
-          "Payload: << incoming_payload.payload\n" << std::endl;
+    std::cout << "Source: " << incoming_payload.source << "\n" <<
+          "Destination: " << incoming_payload.destination << "\n" <<
+          "Payload Size: " << incoming_payload.payload_size << "\n" <<
+          "Payload: " << incoming_payload.payload << "\n" << std::endl;
 }
 ```
 
@@ -255,7 +255,7 @@ if (incoming_payload.exists()) {
 The **NSB Simulator Client** provides an interface to your network simulator 
 that contains methods to fetch payloads to be routed through the simulated 
 network and to post payloads when they have completed their journey through the
-simulated network. The application client can be created via its constructor. 
+simulated network. The simulator client can be created via its constructor. 
 The `fetch` method checks and fetches payloads that were sent and are to be 
 transmitted over the simulated network. The `post` method is used when a payload
 arrives at the destination node in the simulated network to allow the payload to
@@ -294,13 +294,13 @@ int daemon_port = 65432;
 nsb::NSBSimClient nsbApp = nsb::NSBSimClient(std::string("node0"), daemon_address, daemon_port);
 
 // Fetch payload.
-MessageEntry payloadToTransmit = nsbApp.fetch();
+nsb::MessageEntry payloadToTransmit = nsbApp.fetch();
 if (payloadToTransmit.exists()) {
     // You can access the payload properties.
-    std::cout << "Source: << payloadToTransmit.source\n" <<
-          "Destination: << payloadToTransmit.destination\n" <<
-          "Payload Size: << payloadToTransmit.payload_size\n" <<
-          "Payload: << payloadToTransmit.payload\n" << std::endl;
+    std::cout << "Source: " << payloadToTransmit.source << "\n" <<
+          "Destination: " << payloadToTransmit.destination << "\n" <<
+          "Payload Size: " << payloadToTransmit.payload_size << "\n" <<
+          "Payload: " << payloadToTransmit.payload << "\n" << std::endl;
     // Send over simulated network.
     ...
 
@@ -309,7 +309,7 @@ if (payloadToTransmit.exists()) {
 ...
 
 // Process the arrived payload from src_id to dest_id.
-nsb_app.post(payload, src_id, dest_id);
+nsbApp.post(payload, src_id, dest_id);
 ```
 
 ### System Configuration
@@ -351,7 +351,7 @@ server is running on and make sure your configuration file points to the address
 and port.
 ```redis-server -p 5050```
 
-2. **Start the NSB Daemon.** If you followed the build instructions in above, 
+2. **Start the NSB Daemon.** If you followed the build instructions above, 
 then you can start the NSB Daemon executable from either the _build_ directory
 or via install path, with that target configuration file: 
 ```
